@@ -3,7 +3,7 @@
 
   # inputs: external flakes this flake depends on
   inputs = {
-    nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
+    nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable-small";
 
     nixvim.url = "github:nix-community/nixvim";
 
@@ -33,12 +33,20 @@
     { self, ... }@inputs:
     let
       hosts = import ./hosts { inherit self inputs; };
+
+      systems = [
+        "aarch64-darwin"
+        "x86_64-linux"
+        "aarch64-linux"
+      ];
+
+      forAllSystems = inputs.nixpkgs.lib.genAttrs systems;
     in
     {
       nixosConfigurations = hosts.nixos;
       darwinConfigurations = hosts.nix-darwin;
       homeConfigurations = hosts.home;
 
-      formatter.aarch64-darwin = inputs.nixpkgs.legacyPackages.aarch64-darwin.nixfmt-tree;
+      formatter = forAllSystems (system: inputs.nixpkgs.legacyPackages.${system}.nixfmt-tree);
     };
 }
