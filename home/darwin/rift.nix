@@ -86,22 +86,18 @@
           }
           {
             app_id = "com.apple.calculator";
-            manage = false;
             floating = true;
           }
           {
             app_id = "com.bitwarden.desktop";
-            manage = false;
             floating = true;
           }
           {
             app_id = "com.linguangming.shadowrocket";
-            manage = false;
             floating = true;
           }
           {
             app_id = "io.ente.auth.mac";
-            manage = false;
             floating = true;
           }
           {
