@@ -34,7 +34,8 @@
     nodejs_latest
     biome # Toolchain of the web
 
-    # Clang
+    # llvm/clang
+    llvm
     clang # C/C++ compiler and language-family frontend for LLVM
     clang-tools # Standalone command line tools for C++ development
     lldb # Next-generation high-performance debugger
