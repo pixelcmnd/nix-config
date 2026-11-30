@@ -20,10 +20,6 @@
         animation_duration = 0.2;
         focus_follows_mouse = false;
 
-        # run_on_start = [
-        #   "${pkgs.jankyborders}/bin/borders width=8.0 hidpi=on active_color=0xffff453a"
-        # ];
-
         layout = {
           mode = "traditional";
           window_insertion_point = "end_of_tree";
@@ -85,28 +81,28 @@
             floating = true;
           }
           {
-            app_id = "com.apple.finder";
-            floating = true;
-          }
-          {
             app_id = "com.apple.ScreenContinuity";
             floating = true;
           }
           {
             app_id = "com.apple.calculator";
             manage = false;
+            floating = true;
           }
           {
             app_id = "com.bitwarden.desktop";
             manage = false;
+            floating = true;
           }
           {
             app_id = "com.linguangming.shadowrocket";
             manage = false;
+            floating = true;
           }
           {
             app_id = "io.ente.auth.mac";
             manage = false;
+            floating = true;
           }
           {
             app_name = "neovide";
@@ -138,10 +134,6 @@
           }
           {
             app_id = "com.hnc.Discord";
-            workspace = 5;
-          }
-          {
-            app_id = "com.hnc.DiscordCanary";
             workspace = 5;
           }
           {
