@@ -12,22 +12,28 @@ in
 inputs.nix-darwin.lib.darwinSystem {
   system = myvars.platform;
   specialArgs = { inherit inputs myvars; };
+
   modules = [
     inputs.home-manager.darwinModules.home-manager
     {
       nixpkgs.config.allowUnfree = true;
-      nix.settings.experimental-features = "nix-command flakes";
-      nix.settings.sandbox = "relaxed";
-      nix.settings.trusted-users = [
-        "root"
-        myvars.username
-      ];
 
-      # Set Git commit hash for darwin-version.
-      system.configurationRevision = self.rev or self.dirtyRev or null;
+      nix.settings = {
+        experimental-features = "nix-command flakes";
+        sandbox = "relaxed";
+        trusted-users = [
+          "root"
+          myvars.username
+        ];
+      };
 
-      system.stateVersion = 6;
-      system.primaryUser = myvars.username;
+      system = {
+        # Set Git commit hash for darwin-version.
+        configurationRevision = self.rev or self.dirtyRev or null;
+        stateVersion = 6;
+        primaryUser = myvars.username;
+      };
+
       users.users.${myvars.username} = {
         home = "/Users/${myvars.username}";
         shell = pkgs.zsh;
@@ -37,11 +43,13 @@ inputs.nix-darwin.lib.darwinSystem {
 
       fonts.packages = [ pkgs.nerd-fonts.jetbrains-mono ];
 
-      home-manager.useGlobalPkgs = true;
-      home-manager.useUserPackages = true;
-      home-manager.backupFileExtension = "backup";
-      home-manager.extraSpecialArgs = { inherit inputs myvars; };
-      home-manager.users.${myvars.username} = import ./home.nix;
+      home-manager = {
+        useGlobalPkgs = true;
+        useUserPackages = true;
+        backupFileExtension = "backup";
+        extraSpecialArgs = { inherit inputs myvars; };
+        users.${myvars.username} = import ./home.nix;
+      };
     }
   ];
 }

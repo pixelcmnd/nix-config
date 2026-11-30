@@ -48,24 +48,32 @@ let
   };
 in
 {
+  programs = {
+    zsh = {
+      shellAliases = commonAliases;
+
+      initContent = lib.mkOrder 550 ''
+        # Keep PATH unique when entering a nested shell.
+        typeset -U path PATH
+        path=(${lib.escapeShellArgs shellPaths} $path)
+        export SSH_AUTH_SOCK=${lib.escapeShellArg sshAuthSock}
+        ${lib.optionalString pkgs.stdenv.hostPlatform.isDarwin ''
+          fpath=(/opt/homebrew/share/zsh/site-functions $fpath)
+        ''}
+      '';
+    };
+
+    nushell = {
+      environmentVariables.SSH_AUTH_SOCK = sshAuthSock;
+      shellAliases = commonAliases;
+
+      extraEnv = ''
+        $env.PATH = (${lib.hm.nushell.toNushell { } shellPaths} | append $env.PATH | uniq)
+      '';
+    };
+
+    bash.shellAliases = commonAliases;
+  };
+
   home.sessionVariables.SSH_AUTH_SOCK = sshAuthSock;
-  programs.nushell.environmentVariables.SSH_AUTH_SOCK = sshAuthSock;
-
-  programs.zsh.initContent = lib.mkOrder 550 ''
-    # Keep PATH unique when entering a nested shell.
-    typeset -U path PATH
-    path=(${lib.escapeShellArgs shellPaths} $path)
-    export SSH_AUTH_SOCK=${lib.escapeShellArg sshAuthSock}
-    ${lib.optionalString pkgs.stdenv.hostPlatform.isDarwin ''
-      fpath=(/opt/homebrew/share/zsh/site-functions $fpath)
-    ''}
-  '';
-
-  programs.nushell.extraEnv = ''
-    $env.PATH = (${lib.hm.nushell.toNushell { } shellPaths} | append $env.PATH | uniq)
-  '';
-
-  programs.bash.shellAliases = commonAliases;
-  programs.zsh.shellAliases = commonAliases;
-  programs.nushell.shellAliases = commonAliases;
 }

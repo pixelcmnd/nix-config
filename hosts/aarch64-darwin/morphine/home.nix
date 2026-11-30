@@ -6,8 +6,9 @@
     ../../../home/core/desktop-extras.nix
   ];
 
-  home.username = myvars.username;
-  home.homeDirectory = "/Users/${myvars.username}";
-
-  home.stateVersion = "26.11";
+  home = {
+    inherit (myvars) username;
+    homeDirectory = "/Users/${myvars.username}";
+    stateVersion = "26.11";
+  };
 }

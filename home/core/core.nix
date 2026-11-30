@@ -12,61 +12,63 @@
     b3sum # BLAKE3 cryptographic hash function
   ];
 
-  # A command-line fuzzy finder
-  programs.fzf = {
-    enable = true;
-    # fzf's Nushell completer uses the deprecated positional completer API.
-    enableNushellIntegration = false;
-    historyWidget.command = "";
-  };
+  programs = {
+    # A command-line fuzzy finder
+    fzf = {
+      enable = true;
+      # fzf's Nushell completer uses the deprecated positional completer API.
+      enableNushellIntegration = false;
+      historyWidget.command = "";
+    };
 
-  # very fast version of tldr in Rust
-  programs.tealdeer = {
-    enable = true;
-    enableAutoUpdates = true;
-    settings = {
-      display = {
-        compact = false;
-        use_pager = true;
-      };
-      updates = {
-        auto_update = true;
-        auto_update_interval_hours = 720;
+    # very fast version of tldr in Rust
+    tealdeer = {
+      enable = true;
+      enableAutoUpdates = true;
+      settings = {
+        display = {
+          compact = false;
+          use_pager = true;
+        };
+        updates = {
+          auto_update = true;
+          auto_update_interval_hours = 720;
+        };
       };
     };
-  };
 
-  # zoxide is a smarter cd command, inspired by z and autojump.
-  # It remembers which directories you use most frequently,
-  # so you can "jump" to them in just a few keystrokes.
-  # zoxide works on all major shells.
-  #
-  #   z foo              # cd into highest ranked directory matching foo
-  #   z foo bar          # cd into highest ranked directory matching foo and bar
-  #   z foo /            # cd into a subdirectory starting with foo
-  #
-  #   z ~/foo            # z also works like a regular cd command
-  #   z foo/             # cd into relative path
-  #   z ..               # cd one level up
-  #   z -                # cd into previous directory
-  #
-  #   zi foo             # cd with interactive selection (using fzf)
-  #
-  #   z foo<SPACE><TAB>  # show interactive completions (zoxide v0.8.0+, bash 4.4+/fish/zsh only)
-  programs.zoxide = {
-    enable = true;
-    enableBashIntegration = true;
-    enableZshIntegration = true;
-    enableNushellIntegration = true;
-  };
+    # zoxide is a smarter cd command, inspired by z and autojump.
+    # It remembers which directories you use most frequently,
+    # so you can "jump" to them in just a few keystrokes.
+    # zoxide works on all major shells.
+    #
+    #   z foo              # cd into highest ranked directory matching foo
+    #   z foo bar          # cd into highest ranked directory matching foo and bar
+    #   z foo /            # cd into a subdirectory starting with foo
+    #
+    #   z ~/foo            # z also works like a regular cd command
+    #   z foo/             # cd into relative path
+    #   z ..               # cd one level up
+    #   z -                # cd into previous directory
+    #
+    #   zi foo             # cd with interactive selection (using fzf)
+    #
+    #   z foo<SPACE><TAB>  # show interactive completions (zoxide v0.8.0+, bash 4.4+/fish/zsh only)
+    zoxide = {
+      enable = true;
+      enableBashIntegration = true;
+      enableZshIntegration = true;
+      enableNushellIntegration = true;
+    };
 
-  # Carapace, a multi-shell multi-command argument completer.
-  programs.carapace = {
-    enable = true;
-    enableBashIntegration = true;
-    enableZshIntegration = true;
-    enableNushellIntegration = true;
-  };
+    # Carapace, a multi-shell multi-command argument completer.
+    carapace = {
+      enable = true;
+      enableBashIntegration = true;
+      enableZshIntegration = true;
+      enableNushellIntegration = true;
+    };
 
-  programs.home-manager.enable = true;
+    home-manager.enable = true;
+  };
 }

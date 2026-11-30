@@ -4,7 +4,6 @@
 ## Home Manager is part of that nix-darwin system, so `just darwin-switch` applies both.
 ##
 ## just fmt                              # Format Nix sources with Alejandra
-## just fmt-check                        # Check formatting without editing
 ## just lint                             # Run Statix and deadnix
 ## just check                            # Evaluate the Darwin system and flake
 ## just darwin-plan                      # Preview required downloads and builds
@@ -63,12 +62,7 @@ check target=host: (eval target)
 # Format the repository's Nix sources using the configured formatter.
 [group('quality')]
 fmt:
-    alejandra .
-
-# Verify that formatting would not change any files; useful in CI and before a commit.
-[group('quality')]
-fmt-check:
-    alejandra --check .
+    treefmt 
 
 # Check Nix style and unused bindings without editing files.
 [group('quality')]

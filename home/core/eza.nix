@@ -1,4 +1,4 @@
-{ ... }: {
+_: {
   # A modern replacement for ls
   programs.eza = {
     enable = true;
