@@ -51,5 +51,7 @@ inputs.nix-darwin.lib.darwinSystem {
         users.${myvars.username} = import ./home.nix;
       };
     }
+
+    ./homebrew.nix
   ];
 }
