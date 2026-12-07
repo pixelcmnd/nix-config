@@ -15,6 +15,9 @@ inputs.nix-darwin.lib.darwinSystem {
 
   modules = [
     inputs.home-manager.darwinModules.home-manager
+    ./homebrew.nix
+    ./home.nix
+
     {
       nixpkgs.config.allowUnfree = true;
 
@@ -42,16 +45,6 @@ inputs.nix-darwin.lib.darwinSystem {
       security.pam.services.sudo_local.touchIdAuth = true;
 
       fonts.packages = [ pkgs.nerd-fonts.jetbrains-mono ];
-
-      home-manager = {
-        useGlobalPkgs = true;
-        useUserPackages = true;
-        backupFileExtension = "backup";
-        extraSpecialArgs = { inherit inputs myvars; };
-        users.${myvars.username} = import ./home.nix;
-      };
     }
-
-    ./homebrew.nix
   ];
 }
