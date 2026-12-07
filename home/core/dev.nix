@@ -51,5 +51,7 @@
     luajit # High-performance JIT compiler for Lua 5.1
     duckdb # Embeddable SQL OLAP Database Management System
     tree-sitter # Parser generator tool and an incremental parsing library
+    opencode
+    protobuf # Google's data interchange format
   ];
 }
