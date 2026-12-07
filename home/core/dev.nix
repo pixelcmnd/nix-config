@@ -10,8 +10,6 @@
     nix-output-monitor # Display build progress with nom
     nix-tree # Explore store dependency trees
     nix-diff # Explain differences between derivations
-    nvd # Show package changes between system generations
-    nix-melt # A TUI flake.lock viewer https://github.com/nix-community/nix-melt
     deadnix # Find and remove unused code in .nix source files
     nixd # Feature-rich Nix language server interoperating with C++ nix
     nixfmt # Nix formatter
