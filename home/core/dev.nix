@@ -1,4 +1,4 @@
-{ pkgs, ... }: {
+{ pkgs, lib, ... }: {
   # dev utils / compilers / programming langs etc.
   home.packages = with pkgs; [
     # nix related
@@ -38,6 +38,11 @@
     clang-tools # Standalone command line tools for C++ development
     lldb # Next-generation high-performance debugger
 
+    # lua
+    lua5_5 # Powerful, fast, lightweight, embeddable scripting language
+    luarocks # A package manager for Lua modules.
+    (lib.lowPrio luajit) # High-performance JIT compiler for Lua 5.1
+
     # Misc
     pv # Tool for monitoring the progress of data through a pipeline
     rustup # Rust toolchain installer
@@ -45,8 +50,6 @@
     markdown-oxide # Language server for Markdown
     taplo # TOML toolkit written in Rust
     just # Handy way to save and run project-specific commands
-    luarocks # A package manager for Lua modules.
-    luajit # High-performance JIT compiler for Lua 5.1
     duckdb # Embeddable SQL OLAP Database Management System
     tree-sitter # Parser generator tool and an incremental parsing library
     opencode
