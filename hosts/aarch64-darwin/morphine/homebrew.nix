@@ -19,6 +19,7 @@ _: {
 
     casks = [
       "anki"
+      "affinity"
       "blackhole-2ch"
       "calibre"
       "crisp"
