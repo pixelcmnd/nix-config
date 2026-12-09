@@ -54,5 +54,10 @@
     tree-sitter # Parser generator tool and an incremental parsing library
     opencode
     protobuf # Google's data interchange format
+    cmake
+    gnumake
+    ninja
+    shellcheck # Shell script analysis tool
+    shfmt # Shell parser and formatter
   ];
 }
