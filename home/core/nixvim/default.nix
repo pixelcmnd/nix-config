@@ -13,7 +13,6 @@
       ./keymaps.nix
       ./plugins.nix
       ./languages.nix
-      ./autocmds.nix
     ];
   };
 

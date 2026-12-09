@@ -1,102 +1,67 @@
-{ config, ... }: {
+{
   plugins = {
-    lz-n.enable = true;
     web-devicons.enable = true;
-    which-key.enable = true;
     lualine.enable = true;
-    comment.enable = true;
+    gitsigns.enable = true;
+    flash.enable = true;
+    smart-splits.enable = true;
+    telescope.enable = true;
+
+    which-key = {
+      enable = true;
+      settings = {
+        preset = "helix";
+        spec = [
+          {
+            __unkeyed-1 = "<leader>c";
+            group = "code";
+          }
+          {
+            __unkeyed-1 = "<leader>d";
+            group = "diagnostics";
+          }
+          {
+            __unkeyed-1 = "<leader>f";
+            group = "find";
+          }
+          {
+            __unkeyed-1 = "<leader>g";
+            group = "git";
+          }
+          {
+            __unkeyed-1 = "<leader>u";
+            group = "ui";
+          }
+          {
+            __unkeyed-1 = "<leader>w";
+            group = "windows";
+            proxy = "<C-w>";
+          }
+        ];
+      };
+    };
+
+    nvim-autopairs.enable = true;
+    nvim-surround.enable = true;
+    todo-comments.enable = true;
+
+    bufferline = {
+      enable = true;
+      settings.options.always_show_bufferline = false;
+    };
 
     oil = {
       enable = true;
-      lazyLoad.settings.cmd = "Oil";
       settings = {
         delete_to_trash = true;
         watch_for_changes = true;
         view_options.show_hidden = true;
-        keymaps."<C-r>" = "actions.refresh";
-      };
-    };
-
-    nvim-tree = {
-      enable = true;
-
-      settings = {
-        view = {
-          side = "left";
-          width = 28;
-          preserve_window_proportions = true;
+        keymaps = {
+          # Keep <C-h>/<C-l> for window navigation (smart-splits) inside Oil.
+          "<C-h>" = false;
+          "<C-l>" = false;
+          "<C-r>" = "actions.refresh";
         };
-
-        renderer = {
-          group_empty = true;
-        };
-
-        filters = {
-          dotfiles = false;
-        };
-      };
-    };
-
-    telescope = {
-      enable = true;
-      lazyLoad.settings.cmd = "Telescope";
-    };
-
-    gitsigns = {
-      enable = true;
-      lazyLoad.settings.event = [
-        "BufReadPre"
-        "BufNewFile"
-      ];
-    };
-
-    flash = {
-      enable = true;
-      lazyLoad.settings.keys = [
-        {
-          __unkeyed-1 = "s";
-          __unkeyed-2.__raw = ''function() require("flash").jump() end'';
-          __unkeyed-3 = "Jump to text";
-          mode = [
-            "n"
-            "x"
-            "o"
-          ];
-        }
-      ];
-    };
-
-    bufferline = {
-      enable = true;
-      lazyLoad.settings.event = [
-        "BufReadPost"
-        "BufNewFile"
-      ];
-      settings.options = {
-        mode = "buffers";
-        always_show_bufferline = false;
-      };
-    };
-
-    cmp = {
-      enable = true;
-      settings = {
-        preselect = "cmp.PreselectMode.None";
-        snippet.expand = "function(args) vim.snippet.expand(args.body) end";
-        mapping = {
-          "<C-Space>" = "cmp.mapping.complete()";
-          "<C-n>" = "cmp.mapping.select_next_item()";
-          "<C-p>" = "cmp.mapping.select_prev_item()";
-          "<C-e>" = "cmp.mapping.abort()";
-          "<C-b>" = "cmp.mapping.scroll_docs(-4)";
-          "<C-f>" = "cmp.mapping.scroll_docs(4)";
-          "<CR>" = "cmp.mapping.confirm({ select = false })";
-        };
-        sources = [
-          { name = "nvim_lsp"; }
-          { name = "path"; }
-          { name = "buffer"; }
-        ];
       };
     };
 
@@ -104,6 +69,10 @@
       enable = true;
       settings = {
         notifier.enabled = true;
+        indent.enabled = true;
+        words.enabled = true;
+        bigfile.enabled = true;
+        quickfile.enabled = true;
         dashboard = {
           enabled = true;
           preset = {
@@ -166,37 +135,12 @@
             }
           ];
         };
-        terminal.enabled = true;
       };
     };
+  };
 
-    smart-splits.enable = true;
-    treesitter = {
-      enable = true;
-      lazyLoad.settings.event = [
-        "BufReadPre"
-        "BufNewFile"
-      ];
-      grammarPackages = with config.plugins.treesitter.package.builtGrammars; [
-        bash
-        c
-        cpp
-        java
-        javascript
-        json
-        lua
-        markdown
-        markdown_inline
-        nix
-        python
-        rust
-        toml
-        tsx
-        typescript
-        vim
-        vimdoc
-        yaml
-      ];
-    };
+  dependencies.ripgrep = {
+    enable = true;
+    packageFallback = true;
   };
 }
