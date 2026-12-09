@@ -13,7 +13,7 @@ let
 
   sshAuthSock =
     if pkgs.stdenv.hostPlatform.isDarwin then
-      "${config.home.homeDirectory}/Library/Containers/com.bitwarden.desktop/Data/.bitwarden-ssh-agent.sock"
+      "${config.home.homeDirectory}/Library/Application Support/dev.txchen.govault/ssh-agent.sock"
     else
       "${config.home.homeDirectory}/.bitwarden-ssh-agent.sock";
 
