@@ -25,7 +25,6 @@ _: {
       "crisp"
       "cutter"
       "docker-desktop"
-      "ghostty"
       "notprotonnot/notproton/notproton"
       "openmtp"
       "vorssaint"
