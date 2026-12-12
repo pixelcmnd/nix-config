@@ -9,7 +9,7 @@
     ./dev.nix
     ./eza.nix
     ./git.nix
-    ./zellij.nix
     ./vscode.nix
+    ./tmux.nix
   ];
 }
