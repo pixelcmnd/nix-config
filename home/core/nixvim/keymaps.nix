@@ -100,6 +100,10 @@ in
     (bind "n" "]]" (lua "Snacks.words.jump(vim.v.count1)") "Next reference")
     (bind "n" "[[" (lua "Snacks.words.jump(-vim.v.count1)") "Previous reference")
 
+    # Tabs
+    (bind "n" "<leader><Tab>n" "<cmd>tabnew<CR>" "New tab")
+    (bind "n" "<leader><Tab>d" "<cmd>tabclose<CR>" "Close tab")
+
     # Terminal
     (bind "n" "<leader>tt" (lua "Snacks.terminal.toggle()") "Toggle terminal")
     (bind [ "n" "t" ] "<C-\\>" (lua "Snacks.terminal.toggle()") "Toggle terminal")
