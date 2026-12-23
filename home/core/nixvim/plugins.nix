@@ -13,6 +13,14 @@
         preset = "helix";
         spec = [
           {
+            __unkeyed-1 = "<leader><Tab>";
+            group = "tabs";
+          }
+          {
+            __unkeyed-1 = "<leader>b";
+            group = "buffers";
+          }
+          {
             __unkeyed-1 = "<leader>c";
             group = "code";
           }
@@ -22,11 +30,19 @@
           }
           {
             __unkeyed-1 = "<leader>f";
-            group = "find";
+            group = "file/find";
           }
           {
             __unkeyed-1 = "<leader>g";
             group = "git";
+          }
+          {
+            __unkeyed-1 = "<leader>q";
+            group = "quit";
+          }
+          {
+            __unkeyed-1 = "<leader>t";
+            group = "terminal";
           }
           {
             __unkeyed-1 = "<leader>u";
@@ -45,22 +61,48 @@
     nvim-surround.enable = true;
     todo-comments.enable = true;
 
+    # Shows buffers on the left and, with more than one tab page, a tab
+    # indicator on the right. Always visible: with "false" it would hide
+    # whenever only one buffer is open, which also hides the tab pages.
     bufferline = {
       enable = true;
-      settings.options.always_show_bufferline = false;
+      settings.options.always_show_bufferline = true;
     };
 
+    # Oil edits the filesystem like a buffer:
+    #   o / O          new line = new file (end the name with / for a directory)
+    #   dd, cw, p      delete, rename, move/copy (cut and paste lines)
+    #   :w or <C-s>    apply the changes (asks for confirmation)
     oil = {
       enable = true;
       settings = {
         delete_to_trash = true;
         watch_for_changes = true;
+        skip_confirm_for_simple_edits = true; # no prompt for a single create/rename; deletes still ask
         view_options.show_hidden = true;
         keymaps = {
-          # Keep <C-h>/<C-l> for window navigation (smart-splits) inside Oil.
+          # <C-h>/<C-l> stay window navigation (smart-splits) and <C-s> stays
+          # "save" everywhere. Splits use the same keys as Telescope instead.
           "<C-h>" = false;
           "<C-l>" = false;
-          "<C-r>" = "actions.refresh";
+          "<C-s>" = false;
+          "<C-v>" = {
+            __unkeyed-1 = "actions.select";
+            opts.vertical = true;
+            desc = "Open in vertical split";
+          };
+          "<C-x>" = {
+            __unkeyed-1 = "actions.select";
+            opts.horizontal = true;
+            desc = "Open in horizontal split";
+          };
+          "<C-t>" = {
+            __unkeyed-1 = "actions.select";
+            opts.tab = true;
+            desc = "Open in new tab";
+          };
+          "gr" = "actions.refresh"; # <C-r> stays redo
+          "gy" = "actions.copy_entry_path";
         };
       };
     };

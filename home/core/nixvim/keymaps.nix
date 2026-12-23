@@ -46,23 +46,59 @@ in
     # Editing
     (bind "i" "jk" "<Esc>" "Exit insert mode")
     (bind "n" "<Esc>" "<cmd>nohlsearch<CR>" "Clear search highlight")
+    # Not in insert mode: <C-s> there is Neovim's LSP signature help.
+    (bind [ "n" "x" ] "<C-s>" "<cmd>write<CR><Esc>" "Save file")
     (bind "x" "<" "<gv" "Indent left, keep selection")
     (bind "x" ">" ">gv" "Indent right, keep selection")
+    (bind "x" "<Tab>" ">gv" "Indent right, keep selection")
+    (bind "x" "<S-Tab>" "<gv" "Indent left, keep selection")
     (bind "n" "<C-d>" "<C-d>zz" "Half-page down, centered")
     (bind "n" "<C-u>" "<C-u>zz" "Half-page up, centered")
 
-    # Buffers
+    # Buffers (<S-h>/<S-l> cycle; [b and ]b are Neovim defaults for the same)
     (bind "n" "<S-h>" "<cmd>bprevious<CR>" "Previous buffer")
     (bind "n" "<S-l>" "<cmd>bnext<CR>" "Next buffer")
+    (bind "n" "<leader>bb" "<cmd>buffer #<CR>" "Alternate buffer")
     (bind "n" "<leader>bd" (lua "Snacks.bufdelete()") "Close buffer")
+    (bind "n" "<leader>bo" (lua "Snacks.bufdelete.other()") "Close other buffers")
+    (bind "n" "<leader>bh" "<cmd>BufferLineCloseLeft<CR>" "Close buffers to the left")
+    (bind "n" "<leader>bl" "<cmd>BufferLineCloseRight<CR>" "Close buffers to the right")
+    (bind "n" "<leader>bp" "<cmd>BufferLinePick<CR>" "Pick buffer")
+    (bind "n" "<leader>bP" "<cmd>BufferLineTogglePin<CR>" "Pin or unpin buffer")
+    (bind "n" "<leader>b<" "<cmd>BufferLineMovePrev<CR>" "Move buffer left")
+    (bind "n" "<leader>b>" "<cmd>BufferLineMoveNext<CR>" "Move buffer right")
+
+    # Tabs (tab pages). Builtin: gt / gT next / previous, {N}gt go to tab N.
+    (bind "n" "<leader><Tab><Tab>" "<cmd>tabnew<CR>" "New tab")
+    (bind "n" "<leader><Tab>s" "<cmd>tab split<CR>" "Current buffer in new tab")
+    (bind "n" "<leader><Tab>d" "<cmd>tabclose<CR>" "Close tab")
+    (bind "n" "<leader><Tab>o" "<cmd>tabonly<CR>" "Close other tabs")
+    (bind "n" "<leader><Tab>]" "<cmd>tabnext<CR>" "Next tab")
+    (bind "n" "<leader><Tab>[" "<cmd>tabprevious<CR>" "Previous tab")
+    (bind "n" "<leader><Tab>f" "<cmd>tabfirst<CR>" "First tab")
+    (bind "n" "<leader><Tab>l" "<cmd>tablast<CR>" "Last tab")
+    (bind "n" "<leader><Tab>>" "<cmd>tabmove +1<CR>" "Move tab right")
+    (bind "n" "<leader><Tab><" "<cmd>tabmove -1<CR>" "Move tab left")
+
+    # Windows. <leader>w is a proxy for <C-w> (<leader>ws split, wv vsplit,
+    # wc close, wo only, w= equalize, wT move window to its own tab, ...).
+    (bind "n" "<leader>wm" (lua "Snacks.zen.zoom()") "Maximize window (toggle)")
 
     # Files and search
-    (bind "n" "<leader>o" "<cmd>Oil<CR>" "File explorer")
+    (bind "n" "<leader>o" "<cmd>Oil<CR>" "File explorer (current directory)")
+    (bind "n" "<leader>O" "<cmd>Oil --float<CR>" "File explorer (floating)")
+    (bind "n" "-" "<cmd>Oil<CR>" "File explorer (parent of current file)")
+    (bind "n" "<leader>fn" "<cmd>enew<CR>" "New empty buffer")
     (bind "n" "<leader>ff" "<cmd>Telescope find_files<CR>" "Find files")
     (bind "n" "<leader>fg" "<cmd>Telescope live_grep<CR>" "Search in files")
+    (bind [ "n" "x" ] "<leader>fw" "<cmd>Telescope grep_string<CR>" "Search word or selection")
     (bind "n" "<leader>fb" "<cmd>Telescope buffers<CR>" "Find buffers")
     (bind "n" "<leader>fr" "<cmd>Telescope oldfiles<CR>" "Recent files")
+    (bind "n" "<leader>fs" "<cmd>Telescope lsp_document_symbols<CR>" "Symbols in buffer")
     (bind "n" "<leader>fh" "<cmd>Telescope help_tags<CR>" "Help tags")
+    (bind "n" "<leader>fk" "<cmd>Telescope keymaps<CR>" "Find keymaps")
+    (bind "n" "<leader>fc" "<cmd>Telescope commands<CR>" "Find commands")
+    (bind "n" "<leader>/" "<cmd>Telescope current_buffer_fuzzy_find<CR>" "Search in buffer")
     (bind [ "n" "x" "o" ] "s" (lua "require('flash').jump()") "Flash jump")
 
     # Code
@@ -100,9 +136,8 @@ in
     (bind "n" "]]" (lua "Snacks.words.jump(vim.v.count1)") "Next reference")
     (bind "n" "[[" (lua "Snacks.words.jump(-vim.v.count1)") "Previous reference")
 
-    # Tabs
-    (bind "n" "<leader><Tab>n" "<cmd>tabnew<CR>" "New tab")
-    (bind "n" "<leader><Tab>d" "<cmd>tabclose<CR>" "Close tab")
+    # Quit
+    (bind "n" "<leader>qq" "<cmd>qa<CR>" "Quit all")
 
     # Terminal
     (bind "n" "<leader>tt" (lua "Snacks.terminal.toggle()") "Toggle terminal")
