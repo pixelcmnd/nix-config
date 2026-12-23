@@ -59,5 +59,6 @@
     ninja
     shellcheck # Shell script analysis tool
     shfmt # Shell parser and formatter
+    mesa # Open source 3D graphics library
   ];
 }
