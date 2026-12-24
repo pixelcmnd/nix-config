@@ -9,4 +9,10 @@
     fastfetch # Actively maintained, feature-rich and performance oriented, neofetch like system information tool
     bat # Cat(1) clone with syntax highlighting and Git integration
   ];
+
+  programs.nix-index = {
+    enable = true;
+    enableBashIntegration = true;
+    enableZshIntegration = true;
+  };
 }
