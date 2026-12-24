@@ -3,7 +3,7 @@
 
   # inputs: external flakes this flake depends on
   inputs = {
-    nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable-small";
+    nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
 
     nixvim.url = "github:nix-community/nixvim";
 
