@@ -22,6 +22,5 @@
         (stdenv.hostPlatform.system == "x86_64-linux" || stdenv.hostPlatform.system == "aarch64-darwin")
         [
           discord
-          upscayl
         ];
 }
