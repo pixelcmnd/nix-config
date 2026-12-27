@@ -15,6 +15,10 @@ _: {
         name = "acsandmann/tap/riftborders";
         restart_service = "changed";
       }
+      {
+        name = "acsandmann/tap/rift";
+        restart_service = "changed";
+      }
     ];
 
     casks = [
@@ -23,7 +27,6 @@ _: {
       "blackhole-2ch"
       "calibre"
       "crisp"
-      "cutter"
       "docker-desktop"
       "notprotonnot/notproton/notproton"
       "openmtp"
