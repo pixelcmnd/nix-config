@@ -1,50 +1,23 @@
 {
-  self,
-  inputs,
+  myvars,
+  pkgs,
   ...
-}:
-let
-  sharedVars = import ../../../vars.nix;
-  hostVars = import ./vars.nix;
-  myvars = sharedVars // hostVars;
-  pkgs = inputs.nixpkgs.legacyPackages.${myvars.platform};
-in
-inputs.nix-darwin.lib.darwinSystem {
-  system = myvars.platform;
-  specialArgs = { inherit inputs myvars; };
+}: {
+  imports = [./homebrew.nix];
 
-  modules = [
-    inputs.home-manager.darwinModules.home-manager
-    ./homebrew.nix
-    ./home.nix
+  nix.settings.sandbox = "relaxed";
 
-    {
-      nixpkgs.config.allowUnfree = true;
+  system = {
+    stateVersion = 6;
+    primaryUser = myvars.username;
+  };
 
-      nix.settings = {
-        experimental-features = "nix-command flakes";
-        sandbox = "relaxed";
-        trusted-users = [
-          "root"
-          myvars.username
-        ];
-      };
+  users.users.${myvars.username} = {
+    home = "/Users/${myvars.username}";
+    shell = pkgs.zsh;
+  };
 
-      system = {
-        # Set Git commit hash for darwin-version.
-        configurationRevision = self.rev or self.dirtyRev or null;
-        stateVersion = 6;
-        primaryUser = myvars.username;
-      };
+  security.pam.services.sudo_local.touchIdAuth = true;
 
-      users.users.${myvars.username} = {
-        home = "/Users/${myvars.username}";
-        shell = pkgs.zsh;
-      };
-
-      security.pam.services.sudo_local.touchIdAuth = true;
-
-      fonts.packages = [ pkgs.nerd-fonts.jetbrains-mono ];
-    }
-  ];
+  fonts.packages = [pkgs.nerd-fonts.jetbrains-mono];
 }

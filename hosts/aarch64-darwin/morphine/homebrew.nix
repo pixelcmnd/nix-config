@@ -9,7 +9,6 @@ _: {
       "nohajc/anylinuxfs/anylinuxfs"
       "incoai/tap/splash"
       "acsandmann/tap/menuanywhere"
-      "acsandmann/tap/rift"
 
       {
         name = "acsandmann/tap/riftborders";
@@ -27,7 +26,6 @@ _: {
       "blackhole-2ch"
       "calibre"
       "crisp"
-      "docker-desktop"
       "notprotonnot/notproton/notproton"
       "openmtp"
       "vorssaint"
