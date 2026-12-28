@@ -1,15 +1,11 @@
-{ ... }: {
+{...}: {
   imports = [
     ./shells
-    ./terminals
     ./nixvim
-
     ./core.nix
-    ./desktop-apps.nix
-    ./dev.nix
     ./eza.nix
     ./git.nix
-    ./zed.nix
+    ./session-vars.nix
     ./tmux.nix
   ];
 }

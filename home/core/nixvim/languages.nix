@@ -1,5 +1,8 @@
-{ config, lib, ... }:
-let
+{
+  config,
+  lib,
+  ...
+}: let
   jsLike = [
     "javascript"
     "javascriptreact"
@@ -7,20 +10,21 @@ let
     "typescriptreact"
   ];
 
-  prettierFiletypes = jsLike ++ [
-    "html"
-    "css"
-    "scss"
-    "less"
-    "vue"
-    "graphql"
-    "json"
-    "jsonc"
-    "yaml"
-    "markdown"
-  ];
-in
-{
+  prettierFiletypes =
+    jsLike
+    ++ [
+      "html"
+      "css"
+      "scss"
+      "less"
+      "vue"
+      "graphql"
+      "json"
+      "jsonc"
+      "yaml"
+      "markdown"
+    ];
+in {
   plugins = {
     treesitter = {
       enable = true;
@@ -76,14 +80,16 @@ in
     conform-nvim = {
       enable = true;
       settings = {
-        formatters_by_ft = lib.genAttrs prettierFiletypes (_: [ "prettier" ]) // {
-          nix = [ "nixfmt" ];
-          rust = [ "rustfmt" ];
-          c = [ "clang-format" ];
-          cpp = [ "clang-format" ];
-          sh = [ "shfmt" ];
-          bash = [ "shfmt" ];
-        };
+        formatters_by_ft =
+          lib.genAttrs prettierFiletypes (_: ["prettier"])
+          // {
+            nix = ["alejandra"];
+            rust = ["rustfmt"];
+            c = ["clang-format"];
+            cpp = ["clang-format"];
+            sh = ["shfmt"];
+            bash = ["shfmt"];
+          };
 
         format_on_save.__raw = ''
           function(bufnr)
@@ -108,14 +114,16 @@ in
     # clangd and rust-analyzer (clippy) instead.
     lint = {
       enable = true;
-      lintersByFt = lib.genAttrs jsLike (_: [ "biomejs" ]) // {
-        nix = [
-          "statix"
-          "deadnix"
-        ];
-        sh = [ "shellcheck" ];
-        bash = [ "shellcheck" ];
-      };
+      lintersByFt =
+        lib.genAttrs jsLike (_: ["biomejs"])
+        // {
+          nix = [
+            "statix"
+            "deadnix"
+          ];
+          sh = ["shellcheck"];
+          bash = ["shellcheck"];
+        };
       autoCmd.callback.__raw = ''
         function()
           if vim.bo.buftype ~= "" then return end
@@ -148,10 +156,7 @@ in
 
       nixd = {
         enable = true;
-        config.settings.nixd = {
-          nixpkgs.expr = "import <nixpkgs> { }";
-          formatting.command = [ "nixfmt" ];
-        };
+        config.settings.nixd.formatting.command = ["alejandra"];
       };
     };
   };

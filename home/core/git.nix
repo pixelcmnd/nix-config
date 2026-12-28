@@ -3,21 +3,17 @@
   lib,
   myvars,
   ...
-}:
-let
-  sshSigningKey = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIKgFCAPwVhm/Xly252wSaFaqyR2Ci9qPnhL1/CjfZzX/";
-in
-{
+}: {
   # `programs.git` will generate the config file: ~/.config/git/config
   # to make git use this config file, `~/.gitconfig` should not exist!
   #
   #    https://git-scm.com/docs/git-config#Documentation/git-config.txt---global
-  home.activation.removeExistingGitconfig = lib.hm.dag.entryBefore [ "checkLinkTargets" ] ''
+  home.activation.removeExistingGitconfig = lib.hm.dag.entryBefore ["checkLinkTargets"] ''
     rm -f ${config.home.homeDirectory}/.gitconfig
   '';
 
   home.file.".config/git/allowed_signers".text = ''
-    ${myvars.useremail} namespaces="git" ${sshSigningKey}
+    ${myvars.useremail} namespaces="git" ${myvars.sshSigningKey}
   '';
 
   programs = {
@@ -62,7 +58,7 @@ in
       ];
 
       signing = {
-        key = sshSigningKey;
+        key = myvars.sshSigningKey;
         signByDefault = true;
       };
 
@@ -139,12 +135,9 @@ in
     };
 
     # Git terminal UI (written in go).
-    lazygit.enable = true;
-
-    # Yet another Git TUI (written in rust).
-    gitui.enable = false;
-    lazygit.settings = {
-      git.overrideGpg = true;
+    lazygit = {
+      enable = true;
+      settings.git.overrideGpg = true;
     };
   };
 }

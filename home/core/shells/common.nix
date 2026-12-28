@@ -3,51 +3,52 @@
   lib,
   pkgs,
   ...
-}:
-let
-  shellPaths = lib.optionals pkgs.stdenv.hostPlatform.isDarwin [ "/opt/homebrew/bin" ] ++ [
-    "${config.home.homeDirectory}/.volta/bin"
-    "${config.home.homeDirectory}/.local/bin"
-    "${config.home.homeDirectory}/.cargo/bin"
-  ];
+}: let
+  shellPaths =
+    lib.optionals pkgs.stdenv.hostPlatform.isDarwin ["/opt/homebrew/bin"]
+    ++ [
+      "${config.home.homeDirectory}/.volta/bin"
+      "${config.home.homeDirectory}/.local/bin"
+      "${config.home.homeDirectory}/.cargo/bin"
+    ];
 
   sshAuthSock =
-    if pkgs.stdenv.hostPlatform.isDarwin then
-      "${config.home.homeDirectory}/Library/Application Support/dev.txchen.govault/ssh-agent.sock"
-    else
-      "${config.home.homeDirectory}/.bitwarden-ssh-agent.sock";
+    if pkgs.stdenv.hostPlatform.isDarwin
+    then "${config.home.homeDirectory}/Library/Application Support/dev.txchen.govault/ssh-agent.sock"
+    else "${config.home.homeDirectory}/.bitwarden-ssh-agent.sock";
 
-  commonAliases = {
-    # Common use
-    cd = "z";
-    ze = "zellij";
-    q = "exit";
-    tarnow = "tar -acf ";
-    untar = "tar -zxvf ";
-    wget = "wget -c ";
-    t = "touch ";
-    dfh = "df -h";
-    free = "free -h";
-    n = "nvim";
-    jctl = "journalctl -p 3 -xb";
+  commonAliases =
+    {
+      # Common use
+      cd = "z";
+      q = "exit";
+      tarnow = "tar -acf ";
+      untar = "tar -zxvf ";
+      wget = "wget -c ";
+      t = "touch ";
+      dfh = "df -h";
+      n = "nvim";
 
-    # Git
-    lg = "lazygit";
-    g = "git";
-    gs = "git status";
-    ga = "git add";
-    gc = "git commit";
-    gp = "git push";
-    gl = "git log --oneline --graph --decorate";
+      # Git
+      lg = "lazygit";
+      g = "git";
+      gs = "git status";
+      ga = "git add";
+      gc = "git commit";
+      gp = "git push";
+      gl = "git log --oneline --graph --decorate";
 
-    # Nix
-    ns = "nix search nixpkgs";
-    nr = "nix run nixpkgs#";
-    nd = "nix develop";
-    nb = "nix build";
-  };
-in
-{
+      # Nix
+      ns = "nix search nixpkgs";
+      nr = "nix run nixpkgs#";
+      nd = "nix develop";
+      nb = "nix build";
+    }
+    // lib.optionalAttrs (!pkgs.stdenv.hostPlatform.isDarwin) {
+      free = "free -h";
+      jctl = "journalctl -p 3 -xb";
+    };
+in {
   programs = {
     zsh = {
       shellAliases = commonAliases;
@@ -68,7 +69,7 @@ in
       shellAliases = commonAliases;
 
       extraEnv = ''
-        $env.PATH = (${lib.hm.nushell.toNushell { } shellPaths} | append $env.PATH | uniq)
+        $env.PATH = (${lib.hm.nushell.toNushell {} shellPaths} | append $env.PATH | uniq)
       '';
     };
 

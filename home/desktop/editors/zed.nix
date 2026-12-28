@@ -1,10 +1,12 @@
-{ pkgs, ... }:
-let
+{
+  inputs,
+  pkgs,
+  ...
+}: let
   cspellConfigPath =
-    if pkgs.stdenv.isDarwin then
-      "Library/Preferences/cspell/cspell.json"
-    else
-      ".config/cspell/cspell.json";
+    if pkgs.stdenv.hostPlatform.isDarwin
+    then "Library/Preferences/cspell/cspell.json"
+    else ".config/cspell/cspell.json";
 
   prettierLanguages = [
     "JavaScript"
@@ -57,8 +59,7 @@ let
       ];
     };
   };
-in
-{
+in {
   home.file."${cspellConfigPath}".text = builtins.toJSON {
     language = "en-GB,ru,es-es";
   };
@@ -83,29 +84,7 @@ in
       "vue"
     ];
 
-    extraPackages = with pkgs; [
-      bash-language-server
-      biome
-      clang
-      clang-tools
-      jdk25
-      jdt-language-server
-      markdown-oxide
-      nixd
-      nixfmt
-      nodejs_latest
-      lldb
-      prettier
-      pyright
-      python3
-      python3Packages.debugpy
-      ruff
-      rustup
-      shfmt
-      shellcheck
-      taplo
-      typescript-language-server
-    ];
+    # Language servers, formatters, and toolchains come from home/dev/.
 
     userSettings = {
       theme = {
@@ -120,7 +99,7 @@ in
       current_line_highlight = "line";
       vertical_scroll_margin = 8;
       scroll_beyond_last_line = "off";
-      buffer_font_family = "JetBrainsMono NF";
+      buffer_font_family = "JetBrainsMono Nerd Font Mono";
       buffer_font_size = 14;
       tab_size = 2;
       hard_tabs = false;
@@ -152,35 +131,42 @@ in
           map (name: {
             inherit name;
             value = prettierSettings;
-          }) prettierLanguages
+          })
+          prettierLanguages
         ))
         // {
-          JavaScript = prettierSettings // {
-            language_servers = [
-              "typescript-language-server"
-              "biome"
-              "!vtsls"
-              "..."
-            ];
-          };
+          JavaScript =
+            prettierSettings
+            // {
+              language_servers = [
+                "typescript-language-server"
+                "biome"
+                "!vtsls"
+                "..."
+              ];
+            };
 
-          TypeScript = prettierSettings // {
-            language_servers = [
-              "typescript-language-server"
-              "biome"
-              "!vtsls"
-              "..."
-            ];
-          };
+          TypeScript =
+            prettierSettings
+            // {
+              language_servers = [
+                "typescript-language-server"
+                "biome"
+                "!vtsls"
+                "..."
+              ];
+            };
 
-          TSX = prettierSettings // {
-            language_servers = [
-              "typescript-language-server"
-              "biome"
-              "!vtsls"
-              "..."
-            ];
-          };
+          TSX =
+            prettierSettings
+            // {
+              language_servers = [
+                "typescript-language-server"
+                "biome"
+                "!vtsls"
+                "..."
+              ];
+            };
 
           Python = {
             language_servers = [
@@ -196,26 +182,28 @@ in
               "nixd"
               "!nil"
             ];
-            formatter.external.command = "nixfmt";
+            formatter.external.command = "alejandra";
           };
 
           Rust.formatter.language_server.name = "rust-analyzer";
           C = clangFormatSettings;
           "C++" = clangFormatSettings;
 
-          Bash = shfmtSettings // {
-            language_servers = [ "bash-language-server" ];
-          };
+          Bash =
+            shfmtSettings
+            // {
+              language_servers = ["bash-language-server"];
+            };
           "Shell Script" = shfmtSettings;
 
-          Java.language_servers = [ "jdtls" ];
+          Java.language_servers = ["jdtls"];
         };
 
-      lsp.rust-analyzer.initialization_options.check.command = "clippy";
-
-      lsp.nixd.settings.nixd.nixpkgs.expr = "import <nixpkgs> { }";
-
-      lsp.jdtls.settings.java_home = "${pkgs.jdk25}";
+      lsp = {
+        rust-analyzer.initialization_options.check.command = "clippy";
+        nixd.settings.nixd.nixpkgs.expr = "import ${inputs.nixpkgs} { }";
+        jdtls.settings.java_home = "${pkgs.jdk25}";
+      };
     };
 
     userKeymaps = [

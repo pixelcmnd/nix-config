@@ -154,7 +154,7 @@
                 icon = " ";
                 key = "c";
                 desc = "Nix config";
-                action = ":Telescope find_files cwd=~/Projects/nix-config";
+                action = ":Telescope find_files cwd=~/Projects/nix/nix-config";
               }
               {
                 icon = " ";
@@ -165,7 +165,7 @@
             ];
           };
           sections = [
-            { section = "header"; }
+            {section = "header";}
             {
               section = "keys";
               gap = 1;

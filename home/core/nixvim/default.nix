@@ -1,7 +1,6 @@
-{ inputs, ... }: {
+{inputs, ...}: {
   imports = [
     inputs.nixvim.homeModules.nixvim
-    inputs.nvim-anywhere.homeManagerModules.default
   ];
 
   programs.nixvim = {
@@ -14,7 +13,8 @@
       ./plugins.nix
       ./languages.nix
     ];
-  };
 
-  programs.nvim-anywhere.enable = true;
+    # Set here so nixd evaluates against this flake's pinned nixpkgs rather than nixvim's.
+    lsp.servers.nixd.config.settings.nixd.nixpkgs.expr = "import ${inputs.nixpkgs} { }";
+  };
 }
