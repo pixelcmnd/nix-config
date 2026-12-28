@@ -1,31 +1,33 @@
 ## Daily commands
-
+##
 ## Run `just` to list the recipes. The default target is `pixel@morphine`;
-## Home Manager is part of that nix-darwin system, so `just darwin-switch` applies both.
+## Home Manager is integrated into both nix-darwin and NixOS systems, so
+## `just switch` applies system and user configuration together.
 ##
 ## just fmt                              # Format Nix sources with Alejandra
 ## just lint                             # Run Statix and deadnix
-## just check                            # Evaluate the Darwin system and flake
-## just darwin-plan                      # Preview required downloads and builds
-## just darwin-build                     # Build into ./result without activation
-## just darwin-diff                      # Build and compare with the running system
-## just darwin-check                     # Build and run activation checks via sudo
-## just darwin-switch                    # Build and activate via sudo
+## just eval [target]                    # Evaluate a Darwin or NixOS system derivation
+## just check [target]                   # Evaluate the selected system and check the flake
+## just plan [target]                    # Preview required downloads and builds
+## just build [target]                   # Build into ./result without activation
+## just diff [target]                    # Build and compare with the running system
+## just switch [target]                  # Build and activate via sudo
 ## just update                           # Update all inputs in flake.lock
 ## just update nixpkgs home-manager      # Update only selected inputs
-## just darwin-generations               # List system generations
-## just darwin-rollback                  # Activate the previous generation
-## just darwin-rollback 42               # Activate a specific generation
-## just darwin-generations-clean         # Keep only the current Darwin generation
+## just generations                      # List system generations
+## just rollback                         # Activate the previous generation
+## just rollback 42                      # Activate a specific generation
+## just generations-clean                # Keep only the current generation
 ## just gc                               # Collect unused paths, keeping generations
 ##
 
-# nix-darwin manages both macOS and Home Manager in this flake.
-# Override the default host with `just host=user@hostname darwin-build`, or pass a
-# target directly: `just darwin-build user@hostname`.
+# Override the default host with `just host=user@hostname <recipe>`, or pass a
+# target directly: `just eval pixel@vm`.
 set shell := ["zsh", "-eu", "-o", "pipefail", "-c"]
 set positional-arguments
+
 host := "pixel@morphine"
+rebuild := if os() == "macos" { "darwin-rebuild" } else { "nixos-rebuild" }
 
 # List the available commands.
 default: help
@@ -44,25 +46,30 @@ metadata:
 show:
     nix flake show --no-write-lock-file
 
-# Explore this configuration interactively (e.g. darwinConfigurations).
+# Explore this configuration interactively (e.g. darwinConfigurations, nixosConfigurations).
 [group('meta')]
 repl:
     nix repl --no-write-lock-file .
 
-# Evaluate the selected system derivation without building or activating it.
+# Evaluate the selected Darwin or NixOS system derivation without building or activating it.
 [group('quality')]
 eval target=host:
-    nix eval --raw --no-write-lock-file ".#darwinConfigurations.\"$1\".system.drvPath"
+    @if nix eval --no-write-lock-file --apply "x: builtins.elem \"$1\" (builtins.attrNames x)" .#darwinConfigurations | grep -q true; then \
+        nix eval --raw --no-write-lock-file ".#darwinConfigurations.\"$1\".system.drvPath"; \
+    else \
+        nix eval --raw --no-write-lock-file ".#nixosConfigurations.\"$1\".config.system.build.toplevel.drvPath"; \
+    fi
+    @echo
 
-# Evaluate the selected system and check the flake without building it.
+# Check the flake without building derivations (e.g. `just check --all-systems`).
 [group('quality')]
-check target=host: (eval target)
-    nix flake check --no-build --no-write-lock-file
+check *flags:
+    nix flake check --no-build --no-write-lock-file "$@"
 
 # Format the repository's Nix sources using the configured formatter.
 [group('quality')]
 fmt:
-    treefmt 
+    nix fmt .
 
 # Check Nix style and unused bindings without editing files.
 [group('quality')]
@@ -71,56 +78,74 @@ lint:
     deadnix -f
 
 # Preview the downloads and builds needed for the selected system.
-[group('darwin')]
-[macos]
-darwin-plan target=host:
-    darwin-rebuild build --dry-run --no-write-lock-file --flake ".#$1"
+[group('system')]
+plan target=host:
+    {{rebuild}} build --dry-run --no-write-lock-file --flake ".#$1"
 
-# Build macOS and Home Manager into ./result without activating them.
-[group('darwin')]
-[macos]
-darwin-build target=host:
-    darwin-rebuild build --print-build-logs --no-write-lock-file --flake ".#$1"
+# Build the system and Home Manager into ./result without activating them.
+[group('system')]
+build target=host:
+    {{rebuild}} build --print-build-logs --no-write-lock-file --flake ".#$1"
 
 # Build and compare package versions and sizes against the running system.
-[group('darwin')]
-[macos]
-darwin-diff target=host: (darwin-build target)
+[group('system')]
+diff target=host: (build target)
     nix store diff-closures /run/current-system ./result
 
-# Build and run nix-darwin's activation checks (requires administrator access).
-[group('darwin')]
+# Build and run activation checks without switching permanently.
+[group('system')]
 [macos]
-darwin-check target=host:
+check-activation target=host:
     sudo darwin-rebuild check --print-build-logs --no-write-lock-file --flake ".#$1"
 
-# Build and apply macOS and Home Manager; asks for administrator access.
-[group('darwin')]
-[macos]
-darwin-switch target=host:
-    sudo darwin-rebuild switch --print-build-logs --no-write-lock-file --flake ".#$1"
+# Build and activate temporarily without adding a boot entry.
+[group('system')]
+[linux]
+test target=host:
+    sudo nixos-rebuild test --print-build-logs --no-write-lock-file --flake ".#$1"
 
-# List nix-darwin generations for the system profile.
-[group('darwin')]
+# Build and apply the system and Home Manager; asks for administrator access.
+[group('system')]
+switch target=host:
+    sudo {{rebuild}} switch --print-build-logs --no-write-lock-file --flake ".#$1"
+
+# List system generations.
+[group('system')]
 [macos]
-darwin-generations:
+generations:
     sudo darwin-rebuild --list-generations
 
-# Delete all non-current Darwin generations; removes rollback history.
+# List system generations.
+[group('system')]
+[linux]
+generations:
+    sudo nixos-rebuild list-generations
+
+# Delete all non-current generations; removes rollback history.
 # Run `just gc` afterwards to reclaim unreferenced store paths.
-[group('darwin')]
-[macos]
-darwin-generations-clean:
+[group('system')]
+generations-clean:
     sudo nix-env --profile /nix/var/nix/profiles/system --delete-generations old
 
-# Restore the previous generation, or a specific one: `just darwin-rollback 42`.
-[group('darwin')]
+# Restore the previous generation, or a specific one: `just rollback 42`.
+[group('system')]
 [macos]
-darwin-rollback generation="":
+rollback generation="":
     if [[ -n "$1" ]]; then \
         sudo darwin-rebuild switch --switch-generation "$1"; \
     else \
         sudo darwin-rebuild switch --rollback; \
+    fi
+
+# Restore the previous generation (or switch to a specific profile generation).
+[group('system')]
+[linux]
+rollback generation="":
+    if [[ -n "$1" ]]; then \
+        sudo nix-env --profile /nix/var/nix/profiles/system --switch-generation "$1" && \
+        sudo /nix/var/nix/profiles/system/bin/switch-to-configuration switch; \
+    else \
+        sudo nixos-rebuild switch --rollback; \
     fi
 
 # Update all inputs, or selected ones: `just update nixpkgs home-manager`.
@@ -128,17 +153,12 @@ darwin-rollback generation="":
 update *inputs:
     nix flake update "$@"
 
-# Update one input without committing it. Example: `just update-input nixpkgs`.
-[group('inputs')]
-update-input input:
-    nix flake update "$1"
-
 # Collect unused store paths while retaining existing system generations.
 [group('maintenance')]
 gc:
     sudo nix store gc
 
-# Collect garbage and optimise store
+# Collect garbage and optimise store.
 [group('maintenance')]
 gc-optimise:
     sudo nix store gc
