@@ -1,7 +1,6 @@
 {
-  description = "Morphine NixOS Flake";
+  description = "Cross-platform Nix configuration";
 
-  # inputs: external flakes this flake depends on
   inputs = {
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
 
@@ -28,25 +27,19 @@
     };
   };
 
-  # Flake outputs
-  outputs =
-    { self, ... }@inputs:
-    let
-      hosts = import ./hosts { inherit self inputs; };
+  outputs = {self, ...} @ inputs: let
+    hosts = import ./hosts {inherit self inputs;};
 
-      systems = [
-        "aarch64-darwin"
-        "x86_64-linux"
-        "aarch64-linux"
-      ];
+    systems = [
+      "aarch64-darwin"
+      "x86_64-linux"
+      "aarch64-linux"
+    ];
 
-      forAllSystems = inputs.nixpkgs.lib.genAttrs systems;
-    in
-    {
-      nixosConfigurations = hosts.nixos;
-      darwinConfigurations = hosts.nix-darwin;
-      homeConfigurations = hosts.home;
+    forAllSystems = inputs.nixpkgs.lib.genAttrs systems;
+  in {
+    inherit (hosts) nixosConfigurations darwinConfigurations;
 
-      formatter = forAllSystems (system: inputs.nixpkgs.legacyPackages.${system}.nixfmt-tree);
-    };
+    formatter = forAllSystems (system: inputs.nixpkgs.legacyPackages.${system}.alejandra);
+  };
 }
