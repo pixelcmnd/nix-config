@@ -8,3 +8,5 @@ updates:
       all-updates:
         patterns:
           - "*"
+    commit-message:
+      prefix: "flake.lock"
